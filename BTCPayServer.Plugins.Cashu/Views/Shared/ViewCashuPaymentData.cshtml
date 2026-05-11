@@ -1,0 +1,73 @@
+@using BTCPayServer.Models.InvoicingModels
+@using BTCPayServer.Plugins.Cashu.Payments
+@using BTCPayServer.Services
+@using BTCPayServer.Services.Invoices
+@inject DisplayFormatter DisplayFormatter
+@inject PaymentMethodHandlerDictionary Handlers
+@model InvoiceDetailsModel
+
+@{
+    var payments = new List<(PaymentEntity Payment, CashuPaymentData Data)>();
+    foreach (var payment in Model.Payments)
+    {
+        if (Handlers.TryGet(payment.PaymentMethodId) is CashuPaymentHandler handler)
+        {
+            payments.Add((payment, handler.ParsePaymentDetails(payment.Details)));
+        }
+    }
+}
+
+@if (payments.Any())
+{
+    <section>
+        <h5>Cashu Payments</h5>
+        <div class="invoice-payments table-responsive mt-0">
+            <table class="table table-hover mb-0">
+                <thead>
+                <tr>
+                    <th>Mint</th>
+                    <th>Settlement</th>
+                    <th>Payment Proof</th>
+                    <th class="text-end">Paid</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var item in payments)
+                {
+                    <tr>
+                        <td><vc:truncate-center text="@item.Data.Mint" classes="truncate-center-id" /></td>
+                        <td>@item.Data.SettlementMode</td>
+                        <td>
+                            <vc:truncate-center text="@(item.Data.MeltPreimage ?? item.Data.TokenHash)" classes="truncate-center-id" />
+                        </td>
+                        <td class="payment-value text-end text-nowrap">
+                            <span data-sensitive class="text-success">@DisplayFormatter.Currency(item.Payment.Value, item.Payment.Currency, divisibility: item.Payment.Divisibility)</span>
+                        </td>
+                    </tr>
+                    @if (!string.IsNullOrEmpty(item.Data.HeldToken) || !string.IsNullOrEmpty(item.Data.ChangeToken))
+                    {
+                        <tr>
+                            <td colspan="4">
+                                @if (!string.IsNullOrEmpty(item.Data.HeldToken))
+                                {
+                                    <div data-sensitive>
+                                        <strong>Held token</strong>
+                                        <vc:truncate-center text="@item.Data.HeldToken" classes="truncate-center-id" />
+                                    </div>
+                                }
+                                @if (!string.IsNullOrEmpty(item.Data.ChangeToken))
+                                {
+                                    <div data-sensitive>
+                                        <strong>Mint fee change</strong>
+                                        <vc:truncate-center text="@item.Data.ChangeToken" classes="truncate-center-id" />
+                                    </div>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}

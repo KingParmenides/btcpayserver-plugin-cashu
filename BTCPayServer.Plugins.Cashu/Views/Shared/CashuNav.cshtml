@@ -1,0 +1,6 @@
+@using BTCPayServer.Client
+@model BTCPayServer.Components.MainNav.MainNavViewModel
+
+<li class="nav-item nav-item-sub" permission="@Policies.CanViewStoreSettings">
+    <a layout-menu-item="Cashu" asp-controller="UICashu" asp-action="Settings" asp-route-storeId="@Model.Store.Id">Cashu</a>
+</li>

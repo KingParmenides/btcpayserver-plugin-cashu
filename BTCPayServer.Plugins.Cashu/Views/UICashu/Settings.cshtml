@@ -1,0 +1,42 @@
+@using BTCPayServer.Abstractions.Extensions
+@using BTCPayServer.Abstractions.Models
+@using BTCPayServer.Plugins.Cashu.Controllers
+@using BTCPayServer.Views.Stores
+@model CashuSettingsViewModel
+@{
+    ViewData.SetLayoutModel(new LayoutModel("Cashu", "Cashu").SetCategory(WellKnownCategories.Store));
+}
+
+<form method="post" asp-action="Settings" asp-route-storeId="@Model.StoreId">
+    <div class="sticky-header">
+        <h2>Cashu</h2>
+        <button class="btn btn-primary" type="submit">Save</button>
+    </div>
+
+    <partial name="_StatusMessage" />
+
+    <div asp-validation-summary="ModelOnly"></div>
+
+    <div class="form-check mb-4">
+        <input asp-for="Enabled" type="checkbox" class="form-check-input" />
+        <label asp-for="Enabled" class="form-check-label">Enable Cashu payments</label>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="TrustedMints" class="form-label">Trusted mints</label>
+        <textarea asp-for="TrustedMints" class="form-control" rows="5" placeholder="https://mint.example.com"></textarea>
+        <span asp-validation-for="TrustedMints" class="text-danger"></span>
+        <div class="form-text">One mint URL per line. Trusted mint payments can be held as ecash after redemption.</div>
+    </div>
+
+    <div class="form-check mt-4">
+        <input asp-for="HoldTrustedMintTokens" type="checkbox" class="form-check-input" />
+        <label asp-for="HoldTrustedMintTokens" class="form-check-label">Hold redeemed tokens from trusted mints as ecash</label>
+    </div>
+
+    <div class="form-check mt-3">
+        <input asp-for="AutoMeltUntrustedMintTokens" type="checkbox" class="form-check-input" />
+        <label asp-for="AutoMeltUntrustedMintTokens" class="form-check-label">Automatically melt untrusted mint tokens to this store's BTC Lightning wallet</label>
+        <span asp-validation-for="AutoMeltUntrustedMintTokens" class="text-danger d-block"></span>
+    </div>
+</form>

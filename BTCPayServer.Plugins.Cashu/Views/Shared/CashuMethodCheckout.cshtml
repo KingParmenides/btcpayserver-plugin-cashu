@@ -1,0 +1,59 @@
+@using BTCPayServer.Plugins.Cashu.Payments
+@model BTCPayServer.Models.InvoicingModels.CheckoutModel
+
+<template id="@CashuCheckoutModelExtension.CheckoutBodyComponentName">
+    <div class="payment-box">
+        <form v-on:submit.prevent="submitCashu">
+            <div class="form-floating">
+                <textarea id="CashuToken" v-model="token" class="form-control" style="min-height: 8rem" autocomplete="off" spellcheck="false" placeholder="cashuA..."></textarea>
+                <label for="CashuToken">Cashu token</label>
+            </div>
+            <button type="submit" class="btn btn-primary rounded-pill w-100 mt-3" :disabled="submitting || !token.trim()">
+                <span v-if="submitting" class="spinner-border spinner-border-sm me-2" role="status"></span>
+                <span>{{ submitting ? 'Submitting' : 'Submit ecash' }}</span>
+            </button>
+            <div v-if="message" class="alert mt-3 mb-0" :class="success ? 'alert-success' : 'alert-danger'" v-text="message"></div>
+        </form>
+    </div>
+</template>
+
+<script>
+    Vue.component('@CashuCheckoutModelExtension.CheckoutBodyComponentName', {
+        props: ['model'],
+        template: '#@CashuCheckoutModelExtension.CheckoutBodyComponentName',
+        data () {
+            return {
+                token: '',
+                submitting: false,
+                success: false,
+                message: ''
+            };
+        },
+        methods: {
+            async submitCashu () {
+                this.submitting = true;
+                this.success = false;
+                this.message = '';
+                try {
+                    const response = await fetch(this.model.cashuSubmitUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ token: this.token })
+                    });
+                    const body = await response.json().catch(() => ({}));
+                    if (!response.ok) {
+                        throw new Error(body.error || 'Cashu payment failed');
+                    }
+                    this.success = true;
+                    this.message = body.message || 'Payment received';
+                    this.token = '';
+                    setTimeout(() => window.location.reload(), 800);
+                } catch (e) {
+                    this.message = e.message || 'Cashu payment failed';
+                } finally {
+                    this.submitting = false;
+                }
+            }
+        }
+    });
+</script>
